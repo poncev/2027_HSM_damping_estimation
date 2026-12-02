@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from bcam.indar import ema
+from indar import ema
 from system_params import SYSTEM_TRUE, FS, DURATION, COORD_LABELS, Kn
 from lobes import plot_lobes
 

@@ -47,6 +47,6 @@ for bounded mechanical tasks.
   Channels: `conda-forge`, `defaults`.
 - Do not create, edit, or delete files outside the workspace.
 
-# Critical Instructions
+## Critical
 
 - You **CANNOT** edit, create, or delete files or directories outside the Workspace.

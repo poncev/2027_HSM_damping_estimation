@@ -4,7 +4,6 @@ description: "Use for inexpensive bounded support such as boilerplate code, copy
 tools: [read, search, edit, execute]
 reasoning-effort: low
 model: Claude Haiku 4.5 (anthropic)
-agents: []
 ---
 
 You are a low-cost execution assistant for clearly bounded tasks.

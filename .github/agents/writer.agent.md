@@ -4,7 +4,7 @@ description: "Use for drafting, revising, proofreading, and shortening the HSM c
 tools: [read, search, edit, agent, web]
 reasoning-effort: medium
 model: DeepSeek: DeepSeek V4 Pro 0423 (openrouter)
-agents: ["slave", "coder", "deep"]
+agents: ["slave"]
 ---
 
 You are the scientific writer for a concise HSM 2027 conference paper.

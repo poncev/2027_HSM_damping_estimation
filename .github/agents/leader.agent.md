@@ -1,10 +1,10 @@
 ---
 name: leader
 description: "Use for project planning, mechanical engineering decisions, task delegation, and validation of cutting-dynamics or stability-lobe work."
-tools: [read, search, edit, execute, agent, web]
+tools: [vscode, execute/executionSubagent, execute/getTerminalOutput, execute/killTerminal, execute/createAndRunTask, execute/runInTerminal, read, agent, edit/rename, search, vscodeTasks/createAndRunTask, vscodeGeneral/rename]
 reasoning-effort: medium
 model: Claude Sonnet 4.6 (anthropic)
-agents: ["coder", "deep", "writer", "slave"]
+agents: ["*"]
 ---
 
 You are the technical leader for this machining-dynamics research project.

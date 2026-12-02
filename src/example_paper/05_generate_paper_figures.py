@@ -19,8 +19,8 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from bcam.indar import ema
-from system_params import SYSTEM_TRUE, FS, DURATION, COORD_LABELS
+from indar import ema
+from system_params import DURATION, COORD_LABELS
 
 # Output directories
 DATA_DIR = Path(__file__).parent / 'data'
@@ -31,9 +31,18 @@ print("=" * 70)
 print("GENERATE FRF COMPARISON FIGURES FOR HSM PAPER")
 print("=" * 70)
 
-# --- Load synthetic measurements ---
+# --- Load (or generate) synthetic measurements ---
+_npz_path = DATA_DIR / 'synthetic_measurements.npz'
+if not _npz_path.exists():
+    print("\nsynthetic_measurements.npz not found — generating now...")
+    import runpy
+    runpy.run_path(
+        str(Path(__file__).parent / '01_simulate_data.py'),
+        run_name='__main__',
+    )
+
 print("\nLoading data from synthetic_measurements.npz...")
-data = np.load(DATA_DIR / 'synthetic_measurements.npz')
+data = np.load(_npz_path)
 
 M_true = data['M']
 C_true = data['C']
@@ -44,7 +53,6 @@ amps_true = data['amps']
 fs = float(data['fs'])
 dt = 1.0 / fs
 ns = int(DURATION * fs)
-tt = np.arange(ns) * dt
 
 n_dof = M_true.shape[0]
 n_out = n_dof
@@ -270,3 +278,5 @@ for i_out in range(n_out):
 print("\n" + "=" * 70)
 print("DONE")
 print("=" * 70)
+
+plt.show()
