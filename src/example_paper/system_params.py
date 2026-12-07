@@ -15,7 +15,7 @@ k1 = m1 * wn1**2         # N/m
 c1 = 2 * zeta1 * m1 * wn1  # N·s/m
 
 # --- Den Hartog optimal TMD (mass ratio mu = 0.05) ---
-mu = 0.05
+mu = 0.042
 m2 = mu * m1                                          # kg
 f_opt = 1.0 / (1.0 + mu)                              # optimal frequency ratio
 zeta2_opt = np.sqrt(3 * mu / (8 * (1.0 + mu)**3))    # optimal damping ratio

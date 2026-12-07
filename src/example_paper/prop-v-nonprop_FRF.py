@@ -129,7 +129,6 @@ for label, M_, C_, K_ in [
 out_data = DATA_DIR / 'fitted_systems.npz'
 np.savez(
     out_data,
-    M_true=M_true, C_true=C_true, K_true=K_true,
     M_prop=M_prop, C_prop=C_prop, K_prop=K_prop,
     M_nonprop=M_nonprop, C_nonprop=C_nonprop, K_nonprop=K_nonprop,
 )
@@ -140,42 +139,50 @@ print("\n" + "-" * 70)
 print("STEP 7: IRF and FRF Comparison")
 print("-" * 70)
 
+# Longer signal for better FRF frequency resolution (not limited to measured length)
+ns_frf = 16 * ns
+tt_frf = np.arange(ns_frf) * dt
+
 kernel_true = ema.Kernel(nat_freqs_true, amps_true)
-irf_true = kernel_true(tt)
+irf_true = kernel_true(tt_frf)
 
 amps_prop = ema.mode_to_amps(modes_real, n_out, n_in)
 kernel_prop = ema.Kernel(roots_continuous, amps_prop)
-irf_prop = kernel_prop(tt)
+irf_prop = kernel_prop(tt_frf)
 
 amps_nonprop = ema.mode_to_amps(modes_complex, n_out, n_in)
 kernel_nonprop = ema.Kernel(roots_continuous, amps_nonprop)
-irf_nonprop = kernel_nonprop(tt)
+irf_nonprop = kernel_nonprop(tt_frf)
 
-freqs = np.fft.rfftfreq(ns, d=dt)
+freqs = np.fft.rfftfreq(ns_frf, d=dt)
 frf_true = np.fft.rfft(irf_true, axis=-1) * dt
 frf_prop = np.fft.rfft(irf_prop, axis=-1) * dt
 frf_nonprop = np.fft.rfft(irf_nonprop, axis=-1) * dt
+# frequency resolution: df = FS / ns_frf
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 7), layout='constrained')
 
 for i, label in enumerate(COORD_LABELS):
-    ax_irf = axes[i, 0]
-    ax_frf = axes[i, 1]
+    ax_re = axes[i, 0]
+    ax_im = axes[i, 1]
 
-    ax_irf.plot(tt * 1e3, irf_prop[i, 0], 'b-', lw=1.5, label='RealModes (prop.)')
-    ax_irf.plot(tt * 1e3, irf_nonprop[i, 0], 'r-', lw=1.5, label='ComplexModes (non-prop.)')
-    ax_irf.plot(tt * 1e3, irf_true[i, 0], 'k--', lw=1.2, label='True')
-    ax_irf.set(xlabel='Time (ms)', ylabel='IRF (m/s²/N)', title=f'IRF – {label}')
-    ax_irf.legend(fontsize=8)
-
-    ax_frf.semilogy(freqs, np.abs(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
-    ax_frf.semilogy(freqs, np.abs(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
-    ax_frf.semilogy(freqs, np.abs(frf_true[i, 0]), 'k--', lw=1.2, label='True')
-    ax_frf.set(
-        xlabel='Frequency (Hz)', ylabel='|FRF| (m/s²/N)',
-        title=f'FRF – {label}', xlim=(0, FS / 2),
+    ax_re.plot(freqs, np.real(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
+    ax_re.plot(freqs, np.real(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+    ax_re.plot(freqs, np.real(frf_true[i, 0]), 'k--', lw=1.2, label='True')
+    ax_re.set(
+        xlabel='Frequency (Hz)', ylabel='Re[FRF] (m/s²/N)',
+        title=f'Re[FRF] – {label}', xlim=(0, FS / 2),
     )
-    ax_frf.legend(fontsize=8)
+    ax_re.legend(fontsize=8)
+
+    ax_im.plot(freqs, np.imag(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
+    ax_im.plot(freqs, np.imag(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+    ax_im.plot(freqs, np.imag(frf_true[i, 0]), 'k--', lw=1.2, label='True')
+    ax_im.set(
+        xlabel='Frequency (Hz)', ylabel='Im[FRF] (m/s²/N)',
+        title=f'Im[FRF] – {label}', xlim=(0, FS / 2),
+    )
+    ax_im.legend(fontsize=8)
 
 out_path = IMAGES_DIR / 'nonprop_frf_comparison.jpg'
 fig.savefig(out_path, dpi=300)

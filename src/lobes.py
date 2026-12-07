@@ -21,6 +21,9 @@ def _build_modal_system(system):
 
 def _g_quad(beta, omega, system, direction):
     """d^T A^{-1} d via 2x2 adjugate (exact, vectorised).
+
+    omega [rev/s] : spindle speed; delay per revolution T = 1/omega.
+    beta  [rad]   : chatter phase per revolution; chatter frequency = omega*beta [rad/s].
     direction: (2,) real array.  Returns (Nb, No) complex array."""
     beta = np.asarray(beta, dtype=float)
     omega = np.asarray(omega, dtype=float)
@@ -44,7 +47,9 @@ def _g_quad(beta, omega, system, direction):
 
 
 def _g11(beta, omega, system):
-    """G11 = e1^T A^{-1} e1 = A[...,1,1] / det(A) (cofactor shortcut for e1)."""
+    """G11 = e1^T A^{-1} e1 = A[...,1,1] / det(A) (cofactor shortcut for e1).
+
+    omega [rev/s], beta [rad]; FRF evaluated at chatter freq omega*beta [rad/s]."""
     beta = np.asarray(beta, dtype=float)
     omega = np.asarray(omega, dtype=float)
     b = beta[:, np.newaxis, np.newaxis, np.newaxis]
@@ -55,7 +60,10 @@ def _g11(beta, omega, system):
 
 
 def _H(beta, omega, system, direction=None):
-    """H = G * (exp(-i*beta) - 1), where G = d^T A^{-1} d.  Shape (Nb, No)."""
+    """H = G * (exp(-i*beta) - 1), where G = d^T A^{-1} d.  Shape (Nb, No).
+
+    omega [rev/s] : spindle speed.  beta [rad] : chatter phase per revolution.
+    exp(-i*beta) is the delay term e^{-i*omega_c*T} with T=1/omega, omega_c=omega*beta."""
     beta = np.asarray(beta, dtype=float)
     omega = np.asarray(omega, dtype=float)
     if direction is None:
@@ -148,15 +156,18 @@ def compute_absolute_stability_limit(
 def stability_scan(
     system, cut_coeff=1.0,
     omega_min=0.01, omega_max=1.0, n_omega=200,
-    n_lobes=10, beta_step=0.05,
+    n_lobes=10, beta_step=0.01,
     representation='mechanical',
 ):
     """Brute-force stability boundary scan.
 
+    omega_min, omega_max [rev/s] : spindle speed range (1 rev/s = 60 rpm).
+    cut_coeff [N/m2]              : specific cutting force.
+
     Returns
     -------
-    omega_grid : (n_omega,) array
-    h_lim      : (n_omega,) array  — minimum stable chip thickness (NaN where none found)
+    omega_grid : (n_omega,) array  — spindle speeds [rev/s]
+    h_lim      : (n_omega,) array  — minimum stable depth of cut [m] (NaN where none found)
     all_h      : list of lists    — all positive h values per omega (for branch plots)
     """
     sys_, direction = _prepare(system, representation)
@@ -221,7 +232,11 @@ def plot_lobes(
     show_branches=True, ax=None,
     representation='mechanical',
 ):
-    """Plot stability lobe diagram. Returns (fig, ax, omega_grid, h_lim)."""
+    """Plot stability lobe diagram. Returns (fig, ax, omega_grid, h_lim).
+
+    omega_min, omega_max [rev/s] : spindle speed range.
+    h_lim [m]                   : minimum stable depth of cut.
+    """
     omega_grid, h_lim, all_h = stability_scan(
         system, cut_coeff=cut_coeff,
         omega_min=omega_min, omega_max=omega_max, n_omega=n_omega,
