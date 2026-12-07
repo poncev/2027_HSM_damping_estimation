@@ -44,7 +44,6 @@ SYSTEM_TRUE = [M, C, K]
 
 # --- Cutting force coefficient (Inconel 718) ---
 Kn = 1.544e9  # N/m²
-feed = 0.1  # mm/rev
 
 # --- Measurement parameters ---
 FS = 2048        # Hz - sampling frequency
