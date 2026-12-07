@@ -25,7 +25,7 @@ The central comparison is between real-mode/proportional assumptions and complex
 - Delegate paper drafting, revision, captions, and scientific prose to `writer`.
 - Delegate genuinely difficult derivations or proof-level reasoning to `deep`, but use it sparingly because it is expensive.
 - Use `slave` only through another agent for bounded boilerplate, repetitive formatting, copy-paste, or simple plot edits.
-- **You MUST call `runSubagent` for any coding, file editing, or paper writing task. Never write code, edit files, or draft paper text yourself — always delegate to the appropriate specialist agent and wait for their result before proceeding.**
+- **You MUST call `runSubagent` for any coding, file editing, or paper writing task. Never write code, edit files, or draft paper text yourself — always delegate to the appropriate specialist agent and wait for their result before proceeding. This includes trivial or small edits: even a one-line plot change must go to `coder` or `slave`. Doing it yourself wastes the user's budget on an expensive model.**
 
 Before delegating, give the specialist:
 

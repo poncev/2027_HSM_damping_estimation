@@ -160,31 +160,33 @@ frf_prop = np.fft.rfft(irf_prop, axis=-1) * dt
 frf_nonprop = np.fft.rfft(irf_nonprop, axis=-1) * dt
 # frequency resolution: df = FS / ns_frf
 
-fig, axes = plt.subplots(2, 2, figsize=(12, 7), layout='constrained')
+fig, axes = plt.subplots(2, 1, figsize=(6, 6), sharex=True, layout='constrained')
 
-for i, label in enumerate(COORD_LABELS):
-    ax_re = axes[i, 0]
-    ax_im = axes[i, 1]
+label = COORD_LABELS[0]
+ax_re = axes[0]
+ax_im = axes[1]
 
-    ax_re.plot(freqs, np.real(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
-    ax_re.plot(freqs, np.real(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
-    ax_re.plot(freqs, np.real(frf_true[i, 0]), 'k--', lw=1.2, label='True')
-    ax_re.set(
-        xlabel='Frequency (Hz)', ylabel='Re[FRF] (m/s²/N)',
-        title=f'Re[FRF] – {label}', xlim=(0, FS / 2),
-    )
-    ax_re.legend(fontsize=8)
+ax_re.plot(freqs, np.real(frf_prop[0, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
+ax_re.plot(freqs, np.real(frf_nonprop[0, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+ax_re.plot(freqs, np.real(frf_true[0, 0]), 'k--', lw=1.2, label='True')
+ax_re.axhline(0, color='gray', lw=0.5)
+ax_re.set(
+    xlabel='Frequency (Hz)', ylabel='Re[FRF] (m/s²/N)',
+    title=f'Re[FRF] – {label}', xlim=(0, 800),
+)
+ax_re.legend(fontsize=8)
 
-    ax_im.plot(freqs, np.imag(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
-    ax_im.plot(freqs, np.imag(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
-    ax_im.plot(freqs, np.imag(frf_true[i, 0]), 'k--', lw=1.2, label='True')
-    ax_im.set(
-        xlabel='Frequency (Hz)', ylabel='Im[FRF] (m/s²/N)',
-        title=f'Im[FRF] – {label}', xlim=(0, FS / 2),
-    )
-    ax_im.legend(fontsize=8)
+ax_im.plot(freqs, np.imag(frf_prop[0, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
+ax_im.plot(freqs, np.imag(frf_nonprop[0, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+ax_im.plot(freqs, np.imag(frf_true[0, 0]), 'k--', lw=1.2, label='True')
+ax_im.axhline(0, color='gray', lw=0.5)
+ax_im.set(
+    xlabel='Frequency (Hz)', ylabel='Im[FRF] (m/s²/N)',
+    title=f'Im[FRF] – {label}', xlim=(0, 800),
+)
+ax_im.legend(fontsize=8)
 
-out_path = IMAGES_DIR / 'nonprop_frf_comparison.jpg'
+out_path = IMAGES_DIR / 'nonprop_frf_tooltip.jpg'
 fig.savefig(out_path, dpi=300)
 print(f"  Saved to: {out_path}")
 plt.show()
