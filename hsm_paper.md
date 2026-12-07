@@ -230,11 +230,11 @@ The system parameters are summarized in Table 1.
 
 | Parameter | Value | Description | Reference |
 |-----------|-------|-------------|----------|
-| $m_1$ | 2.0 kg | Tool modal mass | [Yang 2010] |
-| $f_{n1}$ | 350 Hz | Tool natural frequency (without TMD) | [Yang 2010] |
-| $\zeta_1$ | 0.025 | Tool damping ratio | [Yang 2010] |
+| $m_1$ | 15.2 kg | Tool modal mass | [Yang 2010] |
+| $f_{n1}$ | 315 Hz | Tool natural frequency (without TMD) | [Yang 2010] |
+| $\zeta_1$ | 0.0276 | Tool damping ratio | [Yang 2010] |
 | $\mu$ | 0.05 | TMD mass ratio ($m_2/m_1$) | [Den Hartog 1956] |
-| $K_n$ | 1.2 GPa | Cutting coefficient (Inconel 718) | [Pawade 2008] |
+| $K_n$ | 1544 MPa | Cutting coefficient (Steel AISI 1045) | [Pawade 2008] |
 
 The TMD was designed following Den Hartog optimal tuning criteria [Den Hartog 1956]
 with a mass ratio $\mu = 0.05$.
@@ -250,7 +250,7 @@ The system matrices $M$, $C$, and $K$ are reconstructed using two different appr
 1. **RealModes**: Assumes proportional damping and fits real mode shapes to the data.
 This approach mimics the standard algorithms used in commercial EMA software.
 
-2. **ComplexModes**: Properly handles nonproportional damping
+1. **ComplexModes**: Properly handles nonproportional damping
 by preserving the complex nature of the mode shapes.
 This method is implemented in Indar and respects the compatibility condition (3).
 

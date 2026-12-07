@@ -95,6 +95,10 @@ K_t = np.array(
      [-k2,      k2]])
 system_turning = [M_t, C_t, K_t]
 
+# %%
+
+
+# %%
 # --- Normal cutting force coefficient (radial direction, Inconel 718) -------
 # In turning the regenerative chip-thickness variation is in the radial direction,
 # so the relevant coefficient is Kn, not Kt.
