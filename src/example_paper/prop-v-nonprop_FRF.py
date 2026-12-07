@@ -1,13 +1,10 @@
 """
-Generate FRF comparison figures for the HSM paper.
+FRF comparison: proportional vs non-proportional damping assumption.
 
-This script generates high-quality publication-ready figures comparing:
-- True system FRF (from known M, C, K)
-- ComplexModes reconstruction FRF (non-proportional damping)
-- RealModes reconstruction FRF (proportional damping assumption)
-
-The goal is to show the error introduced by the proportional damping assumption,
-which should be most visible in the TMD coordinate (coordinate 2).
+Uses the true TMD system (non-proportional) from system_params.py.
+Fits mode shapes with RealModes (proportional) and ComplexModes (non-proportional),
+then compares IRFs and FRFs. ComplexModes should match the true system; RealModes
+shows the error introduced by the proportional damping assumption.
 """
 import sys
 from pathlib import Path
@@ -15,95 +12,173 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent))
 
 from indar import ema
-from system_params import DURATION, COORD_LABELS, SYSTEM_TRUE, FS
+from system_params import SYSTEM_TRUE, COORD_LABELS, FS, DURATION
+
+IMAGES_DIR = Path(__file__).parent.parent.parent / 'images'
+IMAGES_DIR.mkdir(exist_ok=True)
+DATA_DIR = Path(__file__).parent / 'data'
+DATA_DIR.mkdir(exist_ok=True)
+
+print("=" * 70)
+print("FRF COMPARISON: PROPORTIONAL VS NON-PROPORTIONAL DAMPING")
+print("=" * 70)
 
 M_true, C_true, K_true = SYSTEM_TRUE
-
-mode_shapes_true, nat_freqs_true = ema.system_to_modal(M_true, C_true, K_true)
-amps_true = ema.mode_to_amps(mode_shapes_true, n_out=2, n_in=1)
 dt = 1.0 / FS
 ns = int(DURATION * 1e-3 * FS)
+tt = np.arange(ns) * dt
 
-n_dof = M_true.shape[0]
-n_out = n_dof
+n_out = M_true.shape[0]
 n_in = 1
 
-# --- Fit mode shapes using RealModes (proportional assumption) ---
+# --- STEP 1: True modal parameters from system matrices ---
 print("\n" + "-" * 70)
-print("FITTING MODE SHAPES")
+print("STEP 1: Compute True Modal Parameters")
 print("-" * 70)
 
-# Convert to discrete-time poles for fitting
+mode_shapes_true, nat_freqs_true = ema.system_to_modal(M_true, C_true, K_true)
+amps_true = ema.mode_to_amps(mode_shapes_true, n_out, n_in)
+
+for i, lam in enumerate(nat_freqs_true):
+    fn = np.abs(np.imag(lam)) / (2 * np.pi)
+    zeta = -np.real(lam) / np.abs(lam)
+    print(f"  Mode {i+1}: f = {fn:.2f} Hz, zeta = {zeta:.6f}")
+
+# --- STEP 2: Verify non-proportionality ---
+print("\n" + "-" * 70)
+print("STEP 2: Verify Non-Proportional Damping")
+print("-" * 70)
+
+mode_phases = np.angle(mode_shapes_true)
+phase_diff = np.abs(mode_phases[0, :] - mode_phases[1, :])
+phase_diff = np.minimum(phase_diff, 2 * np.pi - phase_diff)
+is_proportional = np.all(
+    np.isclose(phase_diff, 0.0, atol=0.01) | np.isclose(phase_diff, np.pi, atol=0.01)
+)
+print(f"  Phase differences: {np.rad2deg(phase_diff)} deg")
+print(f"  System is {'PROPORTIONAL' if is_proportional else 'NON-PROPORTIONAL'}")
+
+# --- STEP 3: Fit RealModes (proportional assumption) ---
+print("\n" + "-" * 70)
+print("STEP 3: Fit RealModes (proportional assumption)")
+print("-" * 70)
+
 poles_discrete = np.exp(nat_freqs_true * dt)
 
-print("\nFitting RealModes (proportional assumption)...")
 model_real = ema.RealModes(
     poles=poles_discrete,
     amps=amps_true,
     fs=FS,
     ns=ns,
-    response='a'
+    response='a',
 )
-
-model_real.fit(options_ncg={'disp': 0, 'gtol': 1e-6})
-
-if not model_real.success_:
-    print("Warning: RealModes fitting did not converge!")
-else:
-    print("RealModes fitting successful")
-
+model_real.fit(options_ncg={'disp': 2, 'gtol': 1e-6})
+print(f"  Success: {model_real.success_}")
 modes_real = model_real.modes_
 
-# --- Fit mode shapes using ComplexModes (non-proportional) ---
-print("\nFitting ComplexModes (non-proportional)...")
+# --- STEP 4: Fit ComplexModes (non-proportional) ---
+print("\n" + "-" * 70)
+print("STEP 4: Fit ComplexModes (non-proportional)")
+print("-" * 70)
+
 model_complex = ema.ComplexModes(
     poles=poles_discrete,
     coords=np.arange(n_out),
     amps=amps_true,
     fs=FS,
     ns=ns,
-    response='a'
+    response='a',
 )
-
 model_complex.fit(
     x0=modes_real,
     maxiter=100,
-    options={'verbose': 0, 'gtol': 1e-6, 'xtol': 1e-8}
+    options={'verbose': 2, 'gtol': 1e-6, 'xtol': 1e-8},
 )
-
-print("ComplexModes fitting complete")
+print("  Optimization complete")
 modes_complex = model_complex.modes_
 
-# --- Reconstruct M, C, K matrices ---
+# --- STEP 5: Reconstruct M, C, K ---
 print("\n" + "-" * 70)
-print("RECONSTRUCTING SYSTEM MATRICES")
+print("STEP 5: Reconstruct M, C, K from Recovered Mode Shapes")
 print("-" * 70)
 
-# Convert discrete poles back to continuous
 roots_continuous = np.log(poles_discrete) / dt
 
-print("\nReconstruction from RealModes (proportional)...")
-M_prop, C_prop, K_prop = ema.modal_to_system(
-    modes_real, roots_continuous,
-)
+M_prop, C_prop, K_prop = ema.modal_to_system(modes_real, roots_continuous)
+M_nonprop, C_nonprop, K_nonprop = ema.modal_to_system(modes_complex, roots_continuous)
 
-print("Reconstruction from ComplexModes (non-proportional)...")
-modes_complex_scaled = (
-    modes_complex * np.sqrt(np.imag(roots_continuous))[np.newaxis, :]
-)
-M_nonprop, C_nonprop, K_nonprop = ema.modal_to_system(
-    modes_complex_scaled, roots_continuous,
-)
-
-# --- Compute FRFs ---
+# --- STEP 6: Matrix reconstruction errors ---
 print("\n" + "-" * 70)
-print("COMPUTING FREQUENCY RESPONSE FUNCTIONS")
+print("STEP 6: Matrix Reconstruction Errors")
 print("-" * 70)
 
-kernel = ema.Kernel(nat_freqs_true, amps_true)
+for label, M_, C_, K_ in [
+    ('RealModes (proportional)', M_prop, C_prop, K_prop),
+    ('ComplexModes (non-prop) ', M_nonprop, C_nonprop, K_nonprop),
+]:
+    eM = np.linalg.norm(M_ - M_true) / np.linalg.norm(M_true)
+    eC = np.linalg.norm(C_ - C_true) / np.linalg.norm(C_true)
+    eK = np.linalg.norm(K_ - K_true) / np.linalg.norm(K_true)
+    print(f"\n  {label}:  M={eM*100:.4f}%  C={eC*100:.4f}%  K={eK*100:.4f}%")
+
+# Save fitted matrices for use in downstream scripts
+out_data = DATA_DIR / 'fitted_systems.npz'
+np.savez(
+    out_data,
+    M_true=M_true, C_true=C_true, K_true=K_true,
+    M_prop=M_prop, C_prop=C_prop, K_prop=K_prop,
+    M_nonprop=M_nonprop, C_nonprop=C_nonprop, K_nonprop=K_nonprop,
+)
+print(f"\n  Matrices saved to: {out_data}")
+
+# --- STEP 7: IRF and FRF comparison ---
+print("\n" + "-" * 70)
+print("STEP 7: IRF and FRF Comparison")
+print("-" * 70)
+
+kernel_true = ema.Kernel(nat_freqs_true, amps_true)
+irf_true = kernel_true(tt)
+
+amps_prop = ema.mode_to_amps(modes_real, n_out, n_in)
+kernel_prop = ema.Kernel(roots_continuous, amps_prop)
+irf_prop = kernel_prop(tt)
+
+amps_nonprop = ema.mode_to_amps(modes_complex, n_out, n_in)
+kernel_nonprop = ema.Kernel(roots_continuous, amps_nonprop)
+irf_nonprop = kernel_nonprop(tt)
+
+freqs = np.fft.rfftfreq(ns, d=dt)
+frf_true = np.fft.rfft(irf_true, axis=-1) * dt
+frf_prop = np.fft.rfft(irf_prop, axis=-1) * dt
+frf_nonprop = np.fft.rfft(irf_nonprop, axis=-1) * dt
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 7), layout='constrained')
+
+for i, label in enumerate(COORD_LABELS):
+    ax_irf = axes[i, 0]
+    ax_frf = axes[i, 1]
+
+    ax_irf.plot(tt * 1e3, irf_prop[i, 0], 'b-', lw=1.5, label='RealModes (prop.)')
+    ax_irf.plot(tt * 1e3, irf_nonprop[i, 0], 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+    ax_irf.plot(tt * 1e3, irf_true[i, 0], 'k--', lw=1.2, label='True')
+    ax_irf.set(xlabel='Time (ms)', ylabel='IRF (m/s²/N)', title=f'IRF – {label}')
+    ax_irf.legend(fontsize=8)
+
+    ax_frf.semilogy(freqs, np.abs(frf_prop[i, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
+    ax_frf.semilogy(freqs, np.abs(frf_nonprop[i, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
+    ax_frf.semilogy(freqs, np.abs(frf_true[i, 0]), 'k--', lw=1.2, label='True')
+    ax_frf.set(
+        xlabel='Frequency (Hz)', ylabel='|FRF| (m/s²/N)',
+        title=f'FRF – {label}', xlim=(0, FS / 2),
+    )
+    ax_frf.legend(fontsize=8)
+
+out_path = IMAGES_DIR / 'nonprop_frf_comparison.jpg'
+fig.savefig(out_path, dpi=300)
+print(f"  Saved to: {out_path}")
+plt.show()
 
