@@ -48,7 +48,7 @@ feed = 0.1  # mm/rev
 
 # --- Measurement parameters ---
 FS = 2048        # Hz - sampling frequency
-T = 50.0          # ms - measurement duration
+DURATION = 50.0          # ms - measurement duration
 
 # --- Coordinate labels ---
 COORD_LABELS = ['Tool tip', 'TMD mass']
@@ -61,7 +61,7 @@ if __name__ == '__main__':
 
     M_, C_, K_ = SYSTEM_TRUE
     dt = 1.0 / FS
-    ns = int(T * 1e-3 * FS)
+    ns = int(DURATION * 1e-3 * FS)
     tt = np.arange(ns) * dt
 
     mode_shapes, nat_freqs = ema.system_to_modal(M_, C_, K_)
