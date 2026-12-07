@@ -119,14 +119,16 @@ roots_continuous = np.log(poles_discrete) / dt
 
 print("\nReconstruction from RealModes (proportional)...")
 modes_real_scaled = modes_real * np.sqrt(np.imag(roots_continuous))[np.newaxis, :]
-M_prop, C_prop, K_prop = ema.modal_to_system(modes_real_scaled, roots_continuous)
+M_prop, C_prop, K_prop = ema.modal_to_system(
+    modes_real_scaled, roots_continuous,
+)
 
 print("Reconstruction from ComplexModes (non-proportional)...")
 modes_complex_scaled = (
     modes_complex * np.sqrt(np.imag(roots_continuous))[np.newaxis, :]
 )
 M_nonprop, C_nonprop, K_nonprop = ema.modal_to_system(
-    modes_complex_scaled, roots_continuous
+    modes_complex_scaled, roots_continuous,
 )
 
 # --- Compute FRFs ---

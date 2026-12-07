@@ -32,9 +32,7 @@ from system_params import Kn
 from lobes import plot_lobes
 
 # Output directories
-DATA_DIR = Path(__file__).parent / 'data'
 IMAGES_DIR = Path(__file__).parent.parent.parent / 'images'
-DATA_DIR.mkdir(exist_ok=True)
 IMAGES_DIR.mkdir(exist_ok=True)
 
 print("=" * 70)
@@ -365,7 +363,7 @@ ax.set_xlim([0, 20])
 plt.tight_layout()
 
 # Save IRF comparison figure
-irf_output = IMAGES_DIR / '04_irf_comparison.jpg'
+irf_output = IMAGES_DIR / 'irf_prop_comparison.jpg'
 fig.savefig(irf_output, dpi=300, bbox_inches='tight')
 print(f"\nIRF comparison saved to: {irf_output}")
 
@@ -452,7 +450,7 @@ ax.legend(loc='best', fontsize=10)
 ax.grid(True, alpha=0.3)
 
 # Save figure
-lobes_output = IMAGES_DIR / '04_stability_lobes.jpg'
+lobes_output = IMAGES_DIR / 'stability_prop_lobes.jpg'
 fig.savefig(lobes_output, dpi=300, bbox_inches='tight')
 print(f"Stability lobes saved to: {lobes_output}")
 
