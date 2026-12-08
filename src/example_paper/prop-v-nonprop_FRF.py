@@ -160,6 +160,8 @@ frf_prop = np.fft.rfft(irf_prop, axis=-1) * dt
 frf_nonprop = np.fft.rfft(irf_nonprop, axis=-1) * dt
 # frequency resolution: df = FS / ns_frf
 
+plt.rcParams.update({'font.size': 11})
+
 fig, axes = plt.subplots(2, 1, figsize=(6, 6), sharex=True, layout='constrained')
 
 label = COORD_LABELS[0]
@@ -172,9 +174,9 @@ ax_re.plot(freqs, np.real(frf_true[0, 0]), 'k--', lw=1.2, label='True')
 ax_re.axhline(0, color='gray', lw=0.5)
 ax_re.set(
     xlabel='Frequency (Hz)', ylabel='Re[FRF] (m/s²/N)',
-    title=f'Re[FRF] – {label}', xlim=(0, 800),
+    title=f'Real part', xlim=(0, 800),
 )
-ax_re.legend(fontsize=8)
+ax_re.legend()
 
 ax_im.plot(freqs, np.imag(frf_prop[0, 0]), 'b-', lw=1.5, label='RealModes (prop.)')
 ax_im.plot(freqs, np.imag(frf_nonprop[0, 0]), 'r-', lw=1.5, label='ComplexModes (non-prop.)')
@@ -182,9 +184,9 @@ ax_im.plot(freqs, np.imag(frf_true[0, 0]), 'k--', lw=1.2, label='True')
 ax_im.axhline(0, color='gray', lw=0.5)
 ax_im.set(
     xlabel='Frequency (Hz)', ylabel='Im[FRF] (m/s²/N)',
-    title=f'Im[FRF] – {label}', xlim=(0, 800),
+    title=f'Imaginary part', xlim=(0, 800),
 )
-ax_im.legend(fontsize=8)
+ax_im.legend()
 
 out_path = IMAGES_DIR / 'nonprop_frf_tooltip.jpg'
 fig.savefig(out_path, dpi=300)

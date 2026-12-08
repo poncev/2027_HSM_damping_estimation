@@ -58,7 +58,9 @@ for name, M, _, K in systems:
     freqs = np.sqrt(np.abs(w2)) / (2 * np.pi)
     print(f'  {name}: ' + ', '.join(f'{f:.2f}' for f in freqs))
 
-fig, ax = plt.subplots(figsize=(10, 7))
+plt.rcParams.update({'font.size': 12})
+
+fig, ax = plt.subplots(figsize=(10, 7), layout='constrained')
 
 omega_min, omega_max = 25.0, 41.2
 for (_, M, C, K), style in zip(systems, styles):
